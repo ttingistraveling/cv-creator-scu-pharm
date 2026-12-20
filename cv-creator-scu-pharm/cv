@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH='' cd -P "$(dirname "$0")" && pwd)
+platform=$(uname -s)-$(uname -m)
+home="$HOME/.local/share/cv-creator-scu-pharm"
+cache="$home/portable/$platform"
+run_cv() {
+    exe=$1
+    shift
+    exec "$exe" -E -s -B "$root/scripts/bootstrap.py" "$@"
+}
+if [ -d "$root/.runtime" ] && [ "$platform" = Darwin-arm64 ]; then
+    run_cv "$root/.runtime/python/bin/python3" "$@"
+fi
+managed="$cache/cpython-3.12.16"
+for py in "$home/venv/bin/python" "$managed/bin/python3" "$HOME/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/python/bin/python3" python3; do
+    if [ "$py" = python3 ] && [ "$(command -v python3 || true)" = /usr/bin/python3 ] && [ "$(uname -s)" = Darwin ]; then
+        continue
+    fi
+    if "$py" -I -B -c 'import sys;sys.exit(not(sys.implementation.name=="cpython" and (3,10)<=sys.version_info[:2]<=(3,14) and not getattr(sys,"abiflags","")))' 2>/dev/null; then
+        run_cv "$py" "$@"
+    fi
+done
+case "$platform" in
+    Darwin-arm64) arch=aarch64-apple-darwin; hash=608715a9847420a9928bdf8d2fb8138b85fdd688880a5f957c25513160597255 ;;
+    Darwin-x86_64) arch=x86_64-apple-darwin; hash=c6383b7e07bfda82bde259e716b1a66b57e794601bc883c4a60a14d5685fa995 ;;
+    Linux-x86_64) arch=x86_64-unknown-linux-gnu; hash=482ab7e324d42b0701f9ae88a8a86e9591b84a9a89d69e91d760796474609aad ;;
+    *) echo "Unsupported runtime: $platform" >&2; exit 1 ;;
+esac
+mkdir -p "$cache"
+tmp=$(mktemp -d "$cache/download.XXXXXXXX")
+trap 'rm -r -- "$tmp"' EXIT
+url="https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-$arch-install_only_stripped.tar.gz"
+curl -q -fsSL --retry 2 --proto '=https' --connect-timeout 20 --max-time 600 "$url" -o "$tmp/python.tgz"
+(cd "$tmp"; if command -v sha256sum >/dev/null; then echo "$hash  python.tgz" | sha256sum -c -; else echo "$hash  python.tgz" | shasum -a 256 -c -; fi)
+tar -xzf "$tmp/python.tgz" -C "$tmp"
+if [ ! -d "$managed" ]; then mv "$tmp/python" "$managed"; fi
+"$managed/bin/python3" -E -s -B "$root/scripts/bootstrap.py" "$@"

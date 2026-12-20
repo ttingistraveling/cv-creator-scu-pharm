@@ -7,6 +7,14 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+if __package__:
+    from . import cv_runtime
+else:
+    import cv_runtime
+
+if __name__ == '__main__':
+    cv_runtime.use_environment()
+
 from docx import Document
 from docx.shared import Pt
 import pymupdf
@@ -24,10 +32,13 @@ def adjust(doc, factor):
         fmt = p.paragraph_format
         before = (fmt.space_before or Pt(0)).pt
         heading = bool(p._p.xpath('./w:pPr/w:pBdr/w:bottom[@w:val="single"]'))
+        continuation = bool(fmt.left_indent and p.runs and not p.runs[0].text.strip())
         if heading:
             weight = 1.35
         elif after_heading or before >= 5:
             weight = 1.0
+        elif continuation:
+            weight = .35
         elif fmt.left_indent:
             weight = .85
         else:
@@ -75,9 +86,7 @@ def balance(source, dest):
         raise ValueError('请在技能目录外指定新的 DOCX 文件')
     if dest.exists() or target.exists():
         raise FileExistsError('输出已存在，请换用新文件名')
-    office = shutil.which('soffice') or shutil.which('libreoffice')
-    if not office:
-        raise RuntimeError('需要 LibreOffice 的 soffice 命令')
+    office = cv_runtime.find_office()
     with TemporaryDirectory() as tmp:
         folder = Path(tmp).resolve()
         env = os.environ.copy()
@@ -91,6 +100,7 @@ def balance(source, dest):
             doc = Document(source)
             if len(doc.sections) != 1 or not doc.tables:
                 raise ValueError('仅支持单节 E10 简历')
+            cv_runtime.set_local_author(doc)
             adjust(doc, factor)
             sec = doc.sections[0]
             sec.top_margin = Pt(27)

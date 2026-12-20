@@ -17,3 +17,6 @@ output/
 tmp/
 scratch/
 *.local.*
+
+# Native runtime for local offline bundles only
+/cv-creator-scu-pharm/.runtime/
