@@ -1,0 +1,4 @@
+interface:
+  display_name: "华西药学院升学科研 CV"
+  short_description: "面向四川大学华西药学院升学场景，先多选材料，沿用 E10 模板制作科研简历并交付 Word 和 PDF"
+  default_prompt: "请用 $cv-creator-scu-pharm 帮我制作升学简历，让我先选材料，再挑选希望 AI 追问的问题，再按 E10 模板整理。"

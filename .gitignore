@@ -1,0 +1,19 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Applicant private materials & generated resumes (never commit personal data)
+work/
+outputs/
+output/
+tmp/
+scratch/
+*.local.*
