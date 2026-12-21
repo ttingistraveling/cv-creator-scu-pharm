@@ -8,7 +8,7 @@ from zipfile import ZipFile
 
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 HAN = re.compile(r'[㐀-鿿]')
-CN = {'黑体', 'SimHei', 'Heiti SC', '宋体', 'SimSun', 'Songti SC', '微软雅黑', 'Microsoft YaHei'}
+CN = {'宋体', 'SimSun'}
 RULES = {
     '中点拼接': r'·',
     '装饰性分隔': r'(?<=[^\s\d])\s+/\s+(?=[^\s\d])|[|｜]',

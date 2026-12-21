@@ -18,7 +18,7 @@ else:
 HERE = Path(__file__).resolve().parent
 LOCK = json.loads((HERE / 'runtime-lock.json').read_text(encoding='utf-8'))
 TOOLS = {'make': 'fill_e10', 'check': 'check_cv', 'doctor': 'cv_runtime',
-         'test': 'smoke_test', 'balance': 'balance_e10'}
+         'balance': 'balance_e10', 'email': 'write_email'}
 
 
 def packages(key, minor):
@@ -110,7 +110,7 @@ def prepare(action, args):
         if rt.KEY not in LOCK['office'] or not 10 <= sys.version_info.minor <= 14:
             raise RuntimeError('当前平台缺少可用的 Python 组件') from None
         libraries()
-    if action == 'make' and '--draft' in args:
+    if action == 'email' or (action == 'make' and '--draft' in args):
         return
     try:
         rt.find_office()
@@ -124,7 +124,7 @@ if __name__ == '__main__':
     rt.use_environment()
     action = sys.argv[1] if len(sys.argv) > 1 else 'doctor'
     if action not in TOOLS:
-        raise SystemExit('cv doctor | make | balance | check | test')
+        raise SystemExit('cv doctor | make | balance | check | email')
     args = sys.argv[2:]
     prepare(action, args)
     raise SystemExit(subprocess.call([sys.executable, '-E', '-s', '-B',

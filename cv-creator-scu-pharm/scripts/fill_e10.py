@@ -14,6 +14,10 @@ if __name__ == '__main__':
 
 from docx import Document
 if __package__:
+    from .word_fonts import apply_fonts
+else:
+    from word_fonts import apply_fonts
+if __package__:
     from .course_skills import COURSE_SKILLS, skill_text
 else:
     from course_skills import COURSE_SKILLS, skill_text
@@ -308,6 +312,7 @@ def fill(data, dest, base):
     for p in rows:
         p._p.getparent().remove(p._p)
     dest.parent.mkdir(parents=True, exist_ok=True)
+    apply_fonts(d)
     with dest.open('xb') as output:
         d.save(output)
 

@@ -53,6 +53,7 @@ def use_environment():
 
 def set_local_author(doc):
     # Local metadata only. Never use this value as the applicant's name.
+    doc.core_properties.author = doc.core_properties.last_modified_by = ''
     path = VENV.parent / 'author.txt'
     if path.is_file():
         author = path.read_text(encoding='utf-8').strip()
